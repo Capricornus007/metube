@@ -893,7 +893,7 @@ HANDOFF §27.
 
 Build a phone APK:
 ```
-ANDROID_HOME=<sdk> ./gradlew :mobile:assembleStmobileDebug
+ANDROID_HOME=<sdk> ./gradlew :smarttubetv:assembleStmobileDebug
 # -> mobile/build/outputs/renamed_apks/stmobileDebug/MeeTube_<ver>_universal.apk
 ```
 

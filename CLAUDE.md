@@ -36,8 +36,8 @@ screen in `ui/settings/`: a new setting is a row there (design and per-row audit
 
 ## Build
 ```
-ANDROID_HOME=<sdk> ./gradlew :mobile:assembleStmobileDebug   # verification builds
-ANDROID_HOME=<sdk> ./gradlew :mobile:assembleStmobileRelease # distribution
+ANDROID_HOME=<sdk> ./gradlew :smarttubetv:assembleStmobileDebug   # verification builds
+ANDROID_HOME=<sdk> ./gradlew :smarttubetv:assembleStmobileRelease # distribution
 # -> mobile/build/outputs/apk/stmobile/<type>/MeeTube_<ver>_<abi>.apk
 ```
 On an x86_64 emulator add `-PemulatorAbi` (native Cronet/J2V8; without it every

@@ -87,8 +87,8 @@ Android 4.2 or later. The code is on the [tv branch](https://github.com/yashonco
 ## Build
 
 ```
-./gradlew :mobile:assembleStmobileDebug     # debug, for testing
-./gradlew :mobile:assembleStmobileRelease   # release, signed with keystore.properties if present
+./gradlew :smarttubetv:assembleStmobileDebug     # debug, for testing
+./gradlew :smarttubetv:assembleStmobileRelease   # release, signed with keystore.properties if present
 # APKs: mobile/build/outputs/renamed_apks/stmobile<Type>/MeeTube_<version>_<abi>.apk
 ```
 
