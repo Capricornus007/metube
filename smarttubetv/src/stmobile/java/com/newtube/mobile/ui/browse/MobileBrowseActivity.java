@@ -201,6 +201,22 @@ public class MobileBrowseActivity extends MobileActivity
     /** Personal chips' strip ids, clear of the section ids the topic chips use. */
     private static final long HOME_CHIP_ID = 1_000_000;
     private static final int HOME_CHIPS_MAX = 10;
+    /**
+     * MEETUBE(issue #336): another account's chips and history row stayed until the tab was left.
+     * Fires from the You sheet's and Settings' account rows, from AccountsSheet's callback.
+     */
+    private void onAccountSwitched() {
+        updateAccountRow();
+        mHomeChips = null;
+        loadHomeChips();
+        if (mHomeChip == null && isHomeChip(mCurrentSectionId) && !mYouShowing) {
+            updateStrip(); // drop the old chips now, not when the new ones land
+        }
+        showYouHistory(null);
+        if (mYouShowing) {
+            loadYouHistory();
+        }
+    }
     /** That channel's last page, for the next one. */
     @Nullable private MediaGroup mSubsChannelPage;
     @Nullable private io.reactivex.rxjava3.disposables.Disposable mSubsAction;
@@ -1925,8 +1941,8 @@ public class MobileBrowseActivity extends MobileActivity
         // -> device-code sign-in; otherwise the native switch/add/sign-out sheet (also when
         // browsing signed-out with stored accounts, so they stay re-selectable).
         View accountRow = findViewById(R.id.mobile_you_account_row);
-        accountRow.setOnClickListener(v -> AccountsSheet.show(this, this::updateAccountRow));
-        findViewById(R.id.mobile_you_accounts).setOnClickListener(v -> AccountsSheet.show(this, this::updateAccountRow));
+        accountRow.setOnClickListener(v -> AccountsSheet.show(this, this::onAccountSwitched));
+        findViewById(R.id.mobile_you_accounts).setOnClickListener(v -> AccountsSheet.show(this, this::onAccountSwitched));
         findViewById(R.id.mobile_you_settings).setOnClickListener(v -> openSettings());
         com.newtube.mobile.ui.common.Glass.blur((View) findViewById(R.id.mobile_you_accounts).getParent(), findViewById(R.id.mobile_you_glow_source));
         com.newtube.mobile.ui.common.Glass.blur((View) findViewById(R.id.mobile_you_settings).getParent(), findViewById(R.id.mobile_you_glow_source));

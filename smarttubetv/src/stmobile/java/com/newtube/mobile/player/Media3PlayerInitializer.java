@@ -206,6 +206,10 @@ public class Media3PlayerInitializer {
         int ceiling = VideoRung.ceilingSide(1080);
         trackSelector.setParameters(trackSelector.buildUponParameters()
                 .setMaxVideoSize(ceiling, ceiling)
+                // media3 1.10 limits Auto to the physical screen by default (a 1080-wide phone
+                // never got past 1080p, even under "Up to 4K"); the quality ceiling and
+                // VideoViewportCap already decide that.
+                .clearViewportSizeConstraints()
                 .setExceedVideoConstraintsIfNecessary(true));
 
         return trackSelector;
