@@ -468,8 +468,10 @@ public class MobileBrowseActivity extends MobileActivity
             rememberSeenHome();
         }
         if (mCurrentSectionId == MediaGroup.TYPE_SUBSCRIPTIONS) {
-            mSubsChannels = null; // new subscriptions show up in the strip too
-            updateStrip();
+            // New subscriptions show up in the strip too: asked again, the channels shown staying
+            // until it answers (issue #384: dropping them crashed with a channel picked).
+            com.liskovsoft.sharedutils.rx.RxHelper.disposeActions(mSubsChannelsAction);
+            loadSubsChannels();
         }
         if (isHomeChip(mCurrentSectionId) && mHomeChip == null) {
             mHomeChips = null; // MEETUBE(issue #79): the chips follow the watch history
@@ -2499,8 +2501,7 @@ public class MobileBrowseActivity extends MobileActivity
                     avatars.add(new FeedStrip.Item(i, channel.getTitle(), channel.getCardImageUrl(), channel));
                 }
             }
-            mStrip.show(FeedStrip.MODE_AVATARS, avatars,
-                    mSubsChannel != null ? mSubsChannels.indexOf(mSubsChannel) : -1);
+            mStrip.show(FeedStrip.MODE_AVATARS, avatars, subsChannelIndex());
             updateChipRow();
         } else {
             mStrip.show(FeedStrip.MODE_NONE, null, 0);
@@ -2547,6 +2548,21 @@ public class MobileBrowseActivity extends MobileActivity
                 mPresenter.onSectionFocused(MediaGroup.TYPE_SUBSCRIPTIONS);
             }
         }
+    }
+
+    /** The picked channel's place in the strip (by id: a reload brings new objects), or -1 for All. */
+    private int subsChannelIndex() {
+        if (mSubsChannel == null || mSubsChannels == null) {
+            return -1;
+        }
+        for (int i = 0; i < mSubsChannels.size(); i++) {
+            Video channel = mSubsChannels.get(i);
+            if (channel == mSubsChannel || mSubsChannel.channelId != null
+                    && mSubsChannel.channelId.equals(channel.channelId)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void loadSubsChannels() {
