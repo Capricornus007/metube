@@ -492,7 +492,8 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
             return;
         }
 
-        if ((!mVideo.belongsToHome() && !mVideo.belongsToShorts()) || !mIsNotInterestedButtonEnabled) {
+        // MEETUBE(issue #316): the watch page's related videos too, as in YouTube.
+        if (!notInterestedApplies(mVideo) || !mIsNotInterestedButtonEnabled) {
             return;
         }
 
@@ -519,6 +520,15 @@ public class VideoMenuPresenter extends BaseMenuPresenter {
                                 );
                     }
                 }));
+    }
+
+    /**
+     * MEETUBE(issue #316): YouTube offers "Not interested" wherever its own suggestions are shown.
+     * So the watch page's related videos count too, not just Home and Shorts. Every other list a
+     * card can come from (a playlist, a channel page, search) still doesn't get it.
+     */
+    static boolean notInterestedApplies(Video video) {
+        return video.belongsToHome() || video.belongsToShorts() || video.belongsToSuggestions();
     }
 
     private void markAsNotInterested(String feedbackToken) {
