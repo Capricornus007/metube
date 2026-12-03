@@ -52,12 +52,18 @@
 **同批的翻譯**：三筆都不新增/刪除任何 `<string>`（只用現成 `feedback_failed` / `removed_from_history`），
 故 zh-rTW 條數**零變動**（mobile 661 / common 764 前後一致）。
 
-**驗證（本地 + CI）**：
+**remote SHA**：`7e3dd382`（origin/main）
 
-- 隔離副本 `/tmp/metube-b1`（`cp -a`）跑 `./gradlew :common:test :smarttubetv:assembleStmobileRelease --no-daemon`
-- GitHub Actions `Build Debug APK`（push main 觸發）綠
+**驗證（本地 + CI 兩途徑皆綠，2026-12-03）**：
 
-**remote SHA**：見 git log（commit message 內含上游 SHA 與原因）。
+- 隔離副本 `cp -a` → `./gradlew :common:test :smarttubetv:assembleStmobileRelease --no-daemon`
+  → **BUILD SUCCESSFUL**；`:common:test` 340 例全綠（含新增 2 例 #292 迴歸，
+  **實測拔掉修正即紅**在 `seeks.isEmpty()`，證明測試可抓回退）；四個 ABI 的 APK 皆產出。
+- GitHub Actions `Build Debug APK`（push `main` 觸發，run `47080203909`）→ **success**；
+  lint / Gradle build / APK 簽名 v1+v2+v3 驗證 / 四個 ABI 產物上傳逐步全綠。
+  註：該 run 建立後在 `queued` 卡了約 24 分鐘才被 runner 取走（同期另一次手動
+  dispatch 亦同），屬 GitHub 端 runner 供給延遲，非提交問題；期間以本地同條
+  Gradle 指令預先確認可建置。
 
 ## 候選（下一批起，按可移植性排序）
 
