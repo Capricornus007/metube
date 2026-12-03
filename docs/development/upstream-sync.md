@@ -127,9 +127,35 @@ Main 在裝置 9e91021c 實測（LAUNCHER=`com.newtube.mobile.icon.*`、使用�
 
 本批不動任何 values，zh-rTW 條數零變動（mobile 661 / common 764）。
 
-**遠端 SHA 與待吃清單說明**：上游 `mobile/*` 路徑一律對映到我方 `smarttubetv/*`；
-以「上游檔案是否在我方模組存在」過濾後，剩餘 503 筆裡 **232 筆可移植**、
-270 筆被擋（多為我方刻意不引入的 MeeTune/Discord/Android Auto 依賴）。
+**remote SHA**：`37e3bdb3`（origin/main）
+
+**待吃清單說明**：上游 `mobile/*` 路徑一律對映到我方 `smarttubetv/*`；
+以「上游檔案是否在我方模組存在」過濾後，約 **232 筆可移植**、其餘被擋
+（多為我方刻意不引入的 MeeTune/Discord/Android Auto 依賴）。
+
+### 批次 4（2026-12-03）：mobile/ 模組四項使用者可感知缺陷修正
+
+| 上游 commit | spec | 為何這批先吃 |
+| ----------- | ---- | ------------ |
+| `313cd09b` | 橫屏全螢幕時環境光暈黑底蓋住旁邊留言、留言從此打不開（crash 級） | 使用者被擋在功能外，優先度最高 |
+| `0a3bce4e` | 從「你的」頁移除影片立即消失，不再等切 tab、下次進來也不會復活（#355） | 單檔；`MobileBrowseActivity` 雙方同構 |
+| `15692a8d3` | 轉場逐字稿打開時不再抖動（#311） | 單檔；已在 smooth scroll 就讓它走完，行不在畫面直接跳過去 |
+| `3f6c707cc` | 靜音一支 Shorts 後接下來的也跟著靜音 | 單檔；`mShortsVolumeBeforeMute` 我方已有 |
+
+**remote SHA**：`37e3bdb3`（origin/main）
+**驗證（本地 + CI 兩途徑皆綠）**：隔離副本 `./gradlew :smarttubetv:assembleStmobileRelease :common:test --no-daemon` → BUILD SUCCESSFUL、343 例全綠、四個 ABI APK 皆產出；Actions run `47153343620` success。zh-rTW 條數零變動（mobile 661 / common 764）。
+
+### 批次 5（2026-12-04）：mobile/ 模組四項使用者可感知缺陷修正
+
+| 上游 commit | spec | 為何這批先吃 |
+| ----------- | ---- | ------------ |
+| `77041aa59` | 從「你的」頁「紀錄」橫列點 Shorts 一定開在 Shorts 播放器 | 先前靠弱參照判斷，GC 一收 Short 偶爾當一般影片播 |
+| `7d51a2726` | 在 Home 把播放器往下滑不再落到卡片下方又跳上來 | 迷你卡偏移漏算導覽列 bottomMargin（含手勢列） |
+| `185161776` | 從「你的」開紀錄後，底部列 Home 回到 Home 而非重整紀錄（#179） | 重建的底部列把第一個 tab 點亮蓋在別的頁上 |
+| `0a6fc54fb` | 播放器「更多 > 縮放」顯示目前模式，延展不再難找 | 縮放字串母檔與 zh-rTW 早已齊備，無新字串 |
+
+**remote SHA**：`7e1e4bbb`（origin/main）
+**驗證（本地 + CI 兩途徑皆綠）**：隔離副本同指令 → 第一次因我自訂內部 helper 回傳型別搞錯而編譯失敗，修正後 BUILD SUCCESSFUL、343 例全綠、四個 ABI APK 皆產出；Actions run `47160040394` success。zh-rTW 條數零變動（mobile 661 / common 764）。
 
 ## 候選（下一批起，按可移植性排序）
 
