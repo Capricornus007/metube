@@ -127,6 +127,10 @@ Main 在裝置 9e91021c 實測（LAUNCHER=`com.newtube.mobile.icon.*`、使用�
 
 本批不動任何 values，zh-rTW 條數零變動（mobile 661 / common 764）。
 
+**遠端 SHA 與待吃清單說明**：上游 `mobile/*` 路徑一律對映到我方 `smarttubetv/*`；
+以「上游檔案是否在我方模組存在」過濾後，剩餘 503 筆裡 **232 筆可移植**、
+270 筆被擋（多為我方刻意不引入的 MeeTune/Discord/Android Auto 依賴）。
+
 ## 候選（下一批起，按可移植性排序）
 
 | 優先 | 上游 commit | spec                                                     | 前置條件                                                       |
