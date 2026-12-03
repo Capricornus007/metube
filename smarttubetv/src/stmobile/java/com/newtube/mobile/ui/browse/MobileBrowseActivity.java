@@ -755,14 +755,19 @@ public class MobileBrowseActivity extends MobileActivity
 
     @Override
     public int getMiniCardBottomOffsetPx() {
-        // MEETUBE(glass): the card sits 10dp above the floating nav pill, which floats 12dp up; the
-        // morph adds its own 12dp margin, so: pill + 12 + 10 - 12.
+        // MEETUBE(glass): the card sits 10dp above the nav pill, which sits its bottom margin up
+        // (12dp floating, 0 docked in YouTube mode, plus the gesture bar that
+        // onDrawUnderNavigationBar adds); the morph adds its own 12dp margin, so: pill + margin + 10 - 12.
+        // A fixed 12dp margin left the gesture bar out: the swipe-down landed that low and jumped up.
         float density = getResources().getDisplayMetrics().density;
         View pill = findViewById(R.id.mobile_nav_glass);
         int pillPx = pill != null && pill.getHeight() > 0 ? pill.getHeight() : Math.round(68 * density);
+        int pillMargin = pill != null && pill.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams
+                ? ((android.view.ViewGroup.MarginLayoutParams) pill.getLayoutParams()).bottomMargin
+                : Math.round(12 * density);
         // MEETUBE(issue #125): lower by the card's home offset while a scroll has the nav away.
         float homeY = mMiniSwipe != null ? mMiniSwipe.homeY() : 0f;
-        return Math.max(0, pillPx + Math.round(10 * density - homeY));
+        return Math.max(0, pillPx + pillMargin + Math.round(-2 * density - homeY));
     }
 
     /**
@@ -1318,6 +1323,14 @@ public class MobileBrowseActivity extends MobileActivity
         // does). You, and a page with no pull to refresh, repaint as they always did.
         mBottomNav.setOnItemReselectedListener(item -> {
             if (mSuppressNavCallback) {
+                return;
+            }
+            // MEETUBE(issue #179): a tab lit over another page (a rebuilt bar lights its first tab,
+            // Home, over History opened from You) is a switch: as a re-tap it refreshed History.
+            boolean onItsPage = item.getItemId() == YOU_ITEM_ID ? mYouShowing
+                    : !mYouShowing && item.getItemId() == toMenuItemId(mCurrentSectionId);
+            if (!onItsPage) {
+                onNavItemChosen(item.getItemId());
                 return;
             }
             if (item.getItemId() != YOU_ITEM_ID && mContentGrid != null
@@ -1921,7 +1934,17 @@ public class MobileBrowseActivity extends MobileActivity
 
         // MEETUBE(you page): History's latest videos, two and a bit across like YouTube's You page.
         int cardWidth = Math.round(getResources().getDisplayMetrics().widthPixels / 2.4f);
-        mYouHistoryAdapter = new VideoCardAdapter(this::onVideoClicked, this::onVideoLongClicked) {
+        // MEETUBE(shorts): the row says its taps are History's. The card's own group is a weak
+        // reference, so belongsToHistory() turned false whenever the GC took it, and a Short opened
+        // as a normal video, now and then.
+        mYouHistoryAdapter = new VideoCardAdapter(video -> {
+            mYouHistoryTap = true;
+            try {
+                onVideoClicked(video);
+            } finally {
+                mYouHistoryTap = false;
+            }
+        }, this::onVideoLongClicked) {
             @NonNull
             @Override
             public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -2322,7 +2345,7 @@ public class MobileBrowseActivity extends MobileActivity
             ShortsFilter.queueAround(shelf, video); // MEETUBE(issue #43): Home pages add theirs (extendShortsQueue)
         } else if (video.belongsToShorts() && video.hasVideo()) {
             queueShorts(video);
-        } else if (video.belongsToHistory() && video.hasVideo() && ShortsFilter.isShort(video)) {
+        } else if ((video.belongsToHistory() || mYouHistoryTap) && video.hasVideo() && ShortsFilter.isShort(video)) {
             video = queueHistoryShorts(video);
         }
 
@@ -2380,11 +2403,25 @@ public class MobileBrowseActivity extends MobileActivity
      * MEETUBE(shorts): History lists Shorts as ordinary cards; a tapped one plays in the Shorts
      * player with History's other Shorts as its queue. Marked copies, so the grid's cards stay.
      */
+    /** True during a tap on the You page's History row (its cards may have lost their group). */
+    private boolean mYouHistoryTap;
+
     private Video queueHistoryShorts(Video tapped) {
+        Video opened = queueHistoryShortsFrom(tapped, mCurrentVideos);
+        // The You page's History row is not the grid on screen: its own History list is the queue.
+        // Its cards may have lost their group to the GC, so the tap carries the row's own list.
+        if (opened == null && mYouHistoryTap && mYouHistoryAdapter != null) {
+            opened = queueHistoryShortsFrom(tapped, mYouHistoryAdapter.getCurrentList());
+        }
+        return opened != null ? opened : tapped;
+    }
+
+    /** MEETUBE(shorts): the Shorts of {@code candidates} queued around {@code tapped}, or null. */
+    private Video queueHistoryShortsFrom(Video tapped, List<Video> candidates) {
         List<Video> shorts = new ArrayList<>();
         Video opened = null;
-        for (Video video : mCurrentVideos) {
-            if (video.hasVideo() && ShortsFilter.isShort(video)) {
+        for (Video video : candidates) {
+            if (video != null && video.hasVideo() && ShortsFilter.isShort(video)) {
                 Video copy = video.copy();
                 copy.isShorts = true;
                 copy.author = video.author; // copy() leaves it, and the overlay names the channel
@@ -2396,7 +2433,7 @@ public class MobileBrowseActivity extends MobileActivity
             }
         }
         if (opened == null) {
-            return tapped;
+            return null;
         }
         ShortsFilter.queueAround(shorts, opened);
         return opened;
@@ -3057,6 +3094,8 @@ public class MobileBrowseActivity extends MobileActivity
             itemId = YOU_ITEM_ID;
         } else if (mCurrentSectionId >= 0 && menu.findItem(toMenuItemId(mCurrentSectionId)) != null) {
             itemId = toMenuItemId(mCurrentSectionId);
+        } else if (mSectionFromYou) {
+            itemId = YOU_ITEM_ID; // MEETUBE(issue #179): a You sub-screen (History...); clear()/add() lit the first tab
         } else {
             return;
         }
