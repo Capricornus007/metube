@@ -157,6 +157,28 @@ Main 在裝置 9e91021c 實測（LAUNCHER=`com.newtube.mobile.icon.*`、使用�
 **remote SHA**：`7e1e4bbb`（origin/main）
 **驗證（本地 + CI 兩途徑皆綠）**：隔離副本同指令 → 第一次因我自訂內部 helper 回傳型別搞錯而編譯失敗，修正後 BUILD SUCCESSFUL、343 例全綠、四個 ABI APK 皆產出；Actions run `47160040394` success。zh-rTW 條數零變動（mobile 661 / common 764）。
 
+### 批次 6（2026-12-04）：mobile/ 模組三項使用者可感知缺陷修正
+
+| 上游 commit | spec | 為何這批先吃 |
+| ----------- | ---- | ------------ |
+| `a2c8b2bae` | 「最高 4K」終於真的播 4K（media3 1.10 預設把 Auto 限制在實體螢幕解析度） | 使用者買 4K 手機卻從來過不了 1080p，直接的能力缺陷 |
+| `8e4e7b34f` | Shorts 預設顯示完整畫面，不再被裁掉兩側；縮放設定也恢復作用 | 預設行為錯誤 + 設定失效 |
+| `b8c965cc7` | 切換帳號後 Home 個人 chip 與「你的」頁紀錄列立刻更新（#336） | 舊帳號內容殘留直到離開 tab |
+
+`b8c965cc7` 我方沒有上游後來的 `MediaServiceManager.AccountChangeListener`，
+改接 `AccountsSheet` 原本就有的 `onAccountsChanged` callback（我方
+`AccountsSheet.show(activity, Runnable)` 一直就有這個入口）。
+
+**同批跳過（有意）**：`16c3f8641`（Force quality 預設開啟）——該機制靠
+`Media3TrackAdapter.sForceQuality` 與 `force_quality` 偏好鍵，我方 fork 的
+TrackAdapter 沒有這套，硬搬只會是死程式碼。
+
+**remote SHA**：`56f7f4aa`（origin/main）
+**驗證（本地 + CI 兩途徑皆綠，2026-12-04）**：隔離副本
+`./gradlew :smartubetv:assembleStmobileRelease :common:test --no-daemon`
+→ BUILD SUCCESSFUL、343 例全綠、四個 ABI APK 皆產出；Actions run
+`47165309562` success。zh-rTW 條數零變動（mobile 661 / common 764）。
+
 ## 候選（下一批起，按可移植性排序）
 
 | 優先 | 上游 commit | spec                                                     | 前置條件                                                       |
