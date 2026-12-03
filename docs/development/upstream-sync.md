@@ -77,6 +77,16 @@
 **實測把 `|| video.belongsToSuggestions()` 拔掉即紅**（`relatedVideosOnTheWatchPageGetIt` 失敗）。
 本批不動任何 values，zh-rTW 條數零變動。
 
+**驗證（本地 + CI 兩途徑皆綠，2026-12-03）**：
+
+- 隔離副本 `cp -a` → `./gradlew :common:test :smarttubetv:assembleStmobileRelease --no-daemon`
+  → **BUILD SUCCESSFUL**；`:common:test` **343 例全綠**（340 舊 + 3 新），
+  **實測拔掉 `belongsToSuggestions()` 即紅**；四個 ABI 的 APK 皆產出。
+- GitHub Actions `Build Debug APK`（push `main` 觸發，run `47090681402`）→ **success**；
+  lint / Gradle build / APK 簽名 v1+v2+v3 / 四個 ABI 產物上傳逐步全綠。
+
+**remote SHA**：`c2fbabb2`（origin/main）
+
 **已落地但本輪才確認（原以為待吃）**：`2b6d31de`（章節彈窗只跳一次，#151）——
 我方 fork 先前在 `c730077e`（issue #151 章節通知）就已獨立落地，比對
 `common/.../SuggestionsController.java` 與上游 `2b6d31de` 修後樹**逐位元組相同**。
