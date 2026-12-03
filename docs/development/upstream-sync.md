@@ -99,6 +99,34 @@ patch-id 掃描漏掉它是因為我方那筆把多個改動打成一串。**不
 | `5e042060`  | 不適用（無淨新增）  | 比對我方 `values-vi` 與我方英文母檔：761 條只差 3 個 URL/license 鍵（上游越文檔同樣沒有這 3 個）。上游該檔比我多的 14 條全是 SmartTube 舊更新介面鍵（`update_changelog`、`install_update`、`sidebar_notification`…），**我方英文母檔也早已刪除這些鍵**，翻了只會變孤串 |
 | `f094fabc`  | 未跟進（跳過）      | **我方已大幅 refactor 過該檔**：`AboutSettingsPresenter` 用自家 `AppUpdateChecker`/`mUpdateChecker` 更新流程，且**實際使用** `R.array.donations` / `R.array.feedback` 與 `web_site`/`donation`/`feedback`/`sources`/`releases` 鍵，zh-rTW 亦在譯它們。上游是「刪檔 + 刪鍵」，硬搬會直接弄壞我方 About 畫面與建置 |
 
+### 批次 3（2026-12-03）：mobile/ 模組三項使用者可感知缺陷修正
+
+Main 在裝置 9e91021c 實測（LAUNCHER=`com.newtube.mobile.icon.*`、使用紀錄跑
+`MobileBrowse → MobilePlay`）確認使用者日常用的就是手機版介面；對照安裝中的 3.0.5 APK，
+其 204 個 `com/newtube/mobile/**` 類別全落在我方 `smartubetv`（`mobile/` 獨有的 11 個類別
+在安裝版一個也沒有）。故 **mobile/ 專屬改動正式納入移植範圍，上游路徑 `mobile/*` 對映到
+`smartubetv/*`**。
+
+| 上游 commit | spec                                                                     | 為何這批先吃                                                                                     |
+| ----------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `13707e7e`  | 訂閱頁下拉刷新時「已選定頻道」會崩潰（#384）                              | crash 修正，優先度最高；單檔一把                                                                 |
+| `813125b4`  | 「KSI and 2 more」多頻道影片終於顯示第一個頻道頭像，不再空白圓圈            | 單檔；`VideoCardAdapter` 雙方同構                                                               |
+| `daed6319`  | 關 app 時播放通知不再殘留（#398）                                          | 單檔；**只取適用部分**：我方言沒有上游後來的 `mDemoteHandler`/`mDemote` 重構，不硬搬            |
+
+順帶在 `AppIcon` 補 `mark(Context)` 取用器（對應既有 `launcherIcon(Context)`），通知小圖示
+才拿得到 `MARKS[]`。
+
+**remote SHA**：`a4073376`（origin/main）
+
+**驗證（本地 + CI 兩途徑皆綠，2026-12-03）**：
+
+- 隔離副本 `cp -a` → `./gradlew :smartubetv:assembleStmobileRelease :common:test --no-daemon`
+  → **BUILD SUCCESSFUL**；`:common:test` 343 例全綠；**手機模組（使用者實際使用的介面）
+  完整編譯通過**，符合「每批都要能編出 mobile 模組」的標準。
+- GitHub Actions `Build Debug APK`（push `main` 觸發，run `47149224830`）→ **success**。
+
+本批不動任何 values，zh-rTW 條數零變動（mobile 661 / common 764）。
+
 ## 候選（下一批起，按可移植性排序）
 
 | 優先 | 上游 commit | spec                                                     | 前置條件                                                       |
